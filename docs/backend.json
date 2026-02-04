@@ -1,0 +1,315 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user's profile in the TynysDay app.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user profile."
+        },
+        "name": {
+          "type": "string",
+          "description": "User's name (optional)."
+        },
+        "city": {
+          "type": "string",
+          "description": "User's preferred city for air quality information."
+        },
+        "sensitivityLevel": {
+          "type": "string",
+          "description": "User's sensitivity level to air pollution (low, medium, high).",
+          "format": "string"
+        },
+        "respiratoryConditions": {
+          "type": "array",
+          "description": "List of user's respiratory conditions (e.g., asthma, allergies, COPD).",
+          "items": {
+            "type": "string"
+          }
+        },
+        "defaultCommuteMode": {
+          "type": "string",
+          "description": "User's default commute mode (walk, bike, car, publicTransport)."
+        },
+        "alertThresholdAQI": {
+          "type": "number",
+          "description": "AQI threshold for alerts. Default based on sensitivity."
+        },
+        "alertThresholdPM25": {
+          "type": "number",
+          "description": "PM2.5 threshold for alerts (optional)."
+        },
+        "preferredUnits": {
+          "type": "string",
+          "description": "User's preferred units for displaying air quality information (e.g., AQI standard, pollutant µg/m³)."
+        }
+      },
+      "required": [
+        "id",
+        "city",
+        "sensitivityLevel"
+      ]
+    },
+    "AirQualityReading": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AirQualityReading",
+      "type": "object",
+      "description": "Represents an air quality reading at a specific timestamp and location.",
+      "properties": {
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of the air quality reading.",
+          "format": "date-time"
+        },
+        "location": {
+          "type": "string",
+          "description": "Location of the air quality reading (city + optional lat/lon)."
+        },
+        "aqi": {
+          "type": "number",
+          "description": "Air Quality Index value."
+        },
+        "pm25": {
+          "type": "number",
+          "description": "PM2.5 pollutant level (if available)."
+        },
+        "pm10": {
+          "type": "number",
+          "description": "PM10 pollutant level (if available)."
+        },
+        "o3": {
+          "type": "number",
+          "description": "Ozone pollutant level (if available)."
+        },
+        "no2": {
+          "type": "number",
+          "description": "Nitrogen dioxide pollutant level (if available)."
+        },
+        "so2": {
+          "type": "number",
+          "description": "Sulfur dioxide pollutant level (if available)."
+        },
+        "co": {
+          "type": "number",
+          "description": "Carbon monoxide pollutant level (if available)."
+        }
+      },
+      "required": [
+        "timestamp",
+        "location",
+        "aqi"
+      ]
+    },
+    "ForecastEntry": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ForecastEntry",
+      "type": "object",
+      "description": "Represents a forecast entry for air quality at a specific timestamp.",
+      "properties": {
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of the forecast entry.",
+          "format": "date-time"
+        },
+        "aqi": {
+          "type": "number",
+          "description": "Forecasted Air Quality Index value."
+        },
+        "pm25": {
+          "type": "number",
+          "description": "Forecasted PM2.5 pollutant level (if available)."
+        },
+        "pm10": {
+          "type": "number",
+          "description": "Forecasted PM10 pollutant level (if available)."
+        }
+      },
+      "required": [
+        "timestamp",
+        "aqi"
+      ]
+    },
+    "SymptomLog": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SymptomLog",
+      "type": "object",
+      "description": "Represents a user's symptom log entry.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the symptom log entry."
+        },
+        "date": {
+          "type": "string",
+          "description": "Date of the symptom log entry (YYYY-MM-DD).",
+          "format": "string"
+        },
+        "severity": {
+          "type": "number",
+          "description": "Severity of the symptom (0-10)."
+        },
+        "symptomType": {
+          "type": "string",
+          "description": "Type of symptom (breathlessness, cough, wheezing, headache, eyeIrritation, other)."
+        },
+        "triggers": {
+          "type": "array",
+          "description": "List of triggers for the symptom (optional: outdoor, exercise, smoke, dust, unknown).",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notes": {
+          "type": "string",
+          "description": "Additional notes about the symptom (optional)."
+        },
+        "userProfileId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N SymptomLog)"
+        }
+      },
+      "required": [
+        "id",
+        "date",
+        "severity",
+        "symptomType",
+        "userProfileId"
+      ]
+    },
+    "RouteOption": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "RouteOption",
+      "type": "object",
+      "description": "Represents a route option with exposure information.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the route option."
+        },
+        "start": {
+          "type": "string",
+          "description": "Start location (lat/lon + label)."
+        },
+        "end": {
+          "type": "string",
+          "description": "End location (lat/lon + label)."
+        },
+        "mode": {
+          "type": "string",
+          "description": "Transportation mode (walk/bike/car)."
+        },
+        "distanceKm": {
+          "type": "number",
+          "description": "Distance of the route in kilometers."
+        },
+        "durationMin": {
+          "type": "number",
+          "description": "Duration of the route in minutes."
+        },
+        "exposureScore": {
+          "type": "number",
+          "description": "Exposure score for the route (lower is better)."
+        },
+        "avgPM25AlongRoute": {
+          "type": "number",
+          "description": "Average PM2.5 level along the route (if available)."
+        },
+        "explanationText": {
+          "type": "string",
+          "description": "Explanation text for the route option (e.g., cleaner but +6 min)."
+        }
+      },
+      "required": [
+        "id",
+        "start",
+        "end",
+        "mode",
+        "distanceKm",
+        "durationMin",
+        "exposureScore"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Collection for storing user profiles. Each document is keyed by the user's unique Firebase Auth ID. This ensures path-based ownership for user profiles. Includes denormalized 'name' for display in home page.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user, corresponding to their Firebase Auth UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/symptomLogs/{symptomLogId}",
+        "definition": {
+          "entityName": "SymptomLog",
+          "schema": {
+            "$ref": "#/backend/entities/SymptomLog"
+          },
+          "description": "Subcollection for storing symptom logs for a specific user. Ensures only the authenticated user can access their symptom logs.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user, corresponding to their Firebase Auth UID."
+            },
+            {
+              "name": "symptomLogId",
+              "description": "The unique ID of the symptom log entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/airQualityReadings/{readingId}",
+        "definition": {
+          "entityName": "AirQualityReading",
+          "schema": {
+            "$ref": "#/backend/entities/AirQualityReading"
+          },
+          "description": "Collection for storing air quality readings. Publicly readable data. Add location based indexing to enable searching by geolocation.",
+          "params": [
+            {
+              "name": "readingId",
+              "description": "The unique ID of the air quality reading."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/forecastEntries/{forecastEntryId}",
+        "definition": {
+          "entityName": "ForecastEntry",
+          "schema": {
+            "$ref": "#/backend/entities/ForecastEntry"
+          },
+          "description": "Collection for storing air quality forecast entries. Publicly readable data. Add location based indexing to enable searching by geolocation.",
+          "params": [
+            {
+              "name": "forecastEntryId",
+              "description": "The unique ID of the forecast entry."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure Authorization Independence, support the required QAPs (Rules are not Filters) and DBAC. User profiles and symptom logs are stored under the `/users/{userId}` path, ensuring only the authenticated user can access their data. Air quality readings and forecast data are stored globally, allowing for efficient querying without needing user-specific authorization.\n\n**Authorization Independence:** User-specific data, like `UserProfile` and `SymptomLog`, are stored under the `/users/{userId}` collection, guaranteeing ownership and eliminating the need for `get()` calls in security rules to verify user identity. The `userProfileId` field inside `SymptomLog` reinforces this, enabling direct association with the user's profile.\n\n**QAPs Support:** The structure facilitates secure list operations by segregating data based on ownership and access needs. Public data (air quality readings and forecasts) are separated from private user data. The use of path-based ownership for user profiles and symptom logs ensures that list operations within `/users/{userId}` are inherently limited to the authenticated user's data, preventing unauthorized access."
+  }
+}

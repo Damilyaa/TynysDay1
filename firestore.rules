@@ -1,0 +1,117 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * TynysDay Security Rules Documentation
+     *
+     * CORE PHILOSOPHY:
+     * This ruleset enforces a strict user-ownership model for personal data while providing 
+     * open access to global environmental data. Security is managed through path-based 
+     * authorization and relational integrity checks, ensuring users only interact with 
+     * their own health logs and profile settings.
+     *
+     * DATA STRUCTURE:
+     * - Private Data: Encapsulated under `/users/{userId}/...`. This structure leverages 
+     *   the Firebase Auth UID as the document ID and parent path key to facilitate 
+     *   high-performance ownership checks.
+     * - Public Data: Air quality readings and forecasts are stored in top-level 
+     *   collections (`/airQualityReadings`, `/forecastEntries`) to allow for unauthenticated 
+     *   global access and geolocation-based querying.
+     *
+     * KEY SECURITY DECISIONS:
+     * 1. Path-Based Ownership: All user-specific data is nested under the UID, allowing 
+     *    the `isOwner(userId)` helper to govern access without expensive `get()` calls.
+     * 2. Immutable Relational Keys: Critical fields like `userProfileId` and `id` (on 
+     *    profiles) are enforced as immutable during updates to prevent users from 
+     *    "re-parenting" or "hijacking" documents.
+     * 3. Prototyping Flexibility: Rules do not validate general data types (strings, 
+     *    numbers) or non-essential field presence, allowing for rapid schema evolution.
+     * 4. Denormalization for Authorization: The `userProfileId` is required on creation 
+     *    of sub-resources to ensure consistency between the document data and its path.
+     *
+     * STRUCTURAL SEGREGATION:
+     * Environmental readings are separated from user data to prevent list operations 
+     * from inadvertently exposing private information and to simplify the "Public Read" 
+     * permission logic.
+     */
+
+    // --- Helper Functions ---
+
+    /** Checks if the request is from a signed-in user. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** Checks if the authenticated user's UID matches the provided userId. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** 
+     * Checks if the user is the owner and the document exists. 
+     * Used for destructive operations (update/delete). 
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Rules for User Profiles. Ensures users can only manage their own profile.
+     * @path /users/{userId}
+     * @allow (create) auth.uid 'abc' for /users/abc if data.id == 'abc'
+     * @deny (create) auth.uid 'abc' for /users/xyz
+     * @principle Enforces path-based ownership and validates internal ID consistency.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Rules for Symptom Logs. Users log symptoms related to air quality.
+       * @path /users/{userId}/symptomLogs/{symptomLogId}
+       * @allow (list) auth.uid 'abc' for /users/abc/symptomLogs
+       * @deny (update) changing userProfileId from 'abc' to 'xyz'
+       * @principle Ensures sub-collection data remains tied to the parent user via immutable keys.
+       */
+      match /symptomLogs/{symptomLogId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.userProfileId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.userProfileId == resource.data.userProfileId;
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+
+    /**
+     * @description Public air quality data. Readable by everyone, writable only by system/admin.
+     * @path /airQualityReadings/{readingId}
+     * @allow (get) any user (including guest)
+     * @deny (create) any user (client-side writes disallowed)
+     * @principle Restricts writes to non-owned global data while allowing public consumption.
+     */
+    match /airQualityReadings/{readingId} {
+      allow get, list: if true;
+      // CRITICAL: Cannot implement owner-only writes. The 'AirQualityReading' entity is missing an 'ownerId' or 'authorId' field.
+      allow create, update, delete: if false; // TODO: Add owner/admin validation once the schema is updated.
+    }
+
+    /**
+     * @description Public forecast data. Readable by everyone, writable only by system/admin.
+     * @path /forecastEntries/{forecastEntryId}
+     * @allow (list) any user (including guest)
+     * @deny (update) any user (client-side writes disallowed)
+     * @principle Restricts writes to non-owned global data while allowing public consumption.
+     */
+    match /forecastEntries/{forecastEntryId} {
+      allow get, list: if true;
+      // CRITICAL: Cannot implement owner-only writes. The 'ForecastEntry' entity is missing an 'ownerId' or 'authorId' field.
+      allow create, update, delete: if false; // TODO: Add owner/admin validation once the schema is updated.
+    }
+  }
+}
