@@ -89,7 +89,7 @@ export default function Onboarding() {
               <Label htmlFor="city">City Name</Label>
               <Input 
                 id="city" 
-                placeholder="e.g. Almaty, Astana, London" 
+                placeholder={t.cityPlaceholder} 
                 value={city} 
                 onChange={(e) => setCity(e.target.value)}
               />
@@ -122,7 +122,7 @@ export default function Onboarding() {
             </div>
 
             <div className="space-y-3">
-              <Label>Commute Mode</Label>
+              <Label>{t.commute}</Label>
               <Select value={commute} onValueChange={(val) => setCommute(val as CommuteMode)}>
                 <SelectTrigger>
                   <SelectValue />

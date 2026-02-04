@@ -31,6 +31,7 @@ export default function CalendarPage() {
 
   const lang = user?.language || 'en';
   const t = translations[lang].calendar;
+  const ts = translations[lang].symptoms;
   const isPaid = user?.plan !== 'free';
 
   const handleSaveSymptom = () => {
@@ -45,6 +46,7 @@ export default function CalendarPage() {
     };
     addSymptom(newLog);
     setOpen(false);
+    setNotes('');
   };
 
   useEffect(() => {
@@ -91,24 +93,27 @@ export default function CalendarPage() {
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label>Severity</Label>
+                <Label>{t.severity}</Label>
                 <Slider value={severity} onValueChange={setSeverity} max={10} step={1} />
               </div>
               <div className="space-y-2">
-                <Label>Type</Label>
+                <Label>{t.type}</Label>
                 <Select value={type} onValueChange={setType}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="cough">Cough</SelectItem>
-                    <SelectItem value="breathlessness">Breathlessness</SelectItem>
-                    <SelectItem value="headache">Headache</SelectItem>
+                    <SelectItem value="cough">{ts.cough}</SelectItem>
+                    <SelectItem value="breathlessness">{ts.breathlessness}</SelectItem>
+                    <SelectItem value="headache">{ts.headache}</SelectItem>
+                    <SelectItem value="wheezing">{ts.wheezing}</SelectItem>
+                    <SelectItem value="eyeIrritation">{ts.eyeIrritation}</SelectItem>
+                    <SelectItem value="other">{ts.other}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
-              <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes" />
+              <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t.notes} />
             </div>
             <DialogFooter>
-              <Button onClick={handleSaveSymptom} className="w-full">Save</Button>
+              <Button onClick={handleSaveSymptom} className="w-full">{t.save}</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -120,8 +125,8 @@ export default function CalendarPage() {
 
       {!isPaid ? (
         <Card className="p-6 bg-secondary/10">
-          <p className="font-bold mb-4">Unlock AI Insights</p>
-          <Button asChild className="w-full"><Link href="/dashboard/profile">Upgrade</Link></Button>
+          <p className="font-bold mb-4">{t.upgradeTitle}</p>
+          <Button asChild className="w-full"><Link href="/dashboard/profile">{t.upgradeBtn}</Link></Button>
         </Card>
       ) : (
         <div className="space-y-4">
@@ -136,7 +141,7 @@ export default function CalendarPage() {
               ))}
             </div>
           ) : (
-            <p className="text-muted-foreground">Keep logging to see insights.</p>
+            <p className="text-muted-foreground">{t.keepLogging}</p>
           )}
         </div>
       )}
@@ -147,8 +152,8 @@ export default function CalendarPage() {
           <div className="space-y-2">
             {symptoms.slice().reverse().map((log) => (
               <div key={log.id} className="flex items-center justify-between p-3 bg-white rounded-lg shadow-sm">
-                <div><p className="font-bold text-sm capitalize">{log.symptomType}</p></div>
-                <Badge variant="outline">Sev: {log.severity}</Badge>
+                <div><p className="font-bold text-sm capitalize">{ts[log.symptomType as keyof typeof ts] || log.symptomType}</p></div>
+                <Badge variant="outline">{t.severity}: {log.severity}</Badge>
               </div>
             ))}
           </div>

@@ -1,21 +1,25 @@
 
 "use client"
 
-import { AirQualityReading } from '@/lib/types';
+import { AirQualityReading, Language } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
+import { translations } from '@/lib/translations';
 
 interface AQICardProps {
   data: AirQualityReading;
+  lang: Language;
 }
 
-export function AQICard({ data }: AQICardProps) {
+export function AQICard({ data, lang }: AQICardProps) {
+  const t = translations[lang].aqiCard;
+
   const getRiskLabel = (aqi: number) => {
-    if (aqi <= 50) return { label: 'Good', class: 'bg-green-500 text-white' };
-    if (aqi <= 100) return { label: 'Moderate', class: 'bg-yellow-500 text-black' };
-    if (aqi <= 150) return { label: 'Unhealthy for Sensitive', class: 'bg-orange-500 text-white' };
-    if (aqi <= 200) return { label: 'Unhealthy', class: 'bg-red-500 text-white' };
-    return { label: 'Hazardous', class: 'bg-purple-900 text-white' };
+    if (aqi <= 50) return { label: t.good, class: 'bg-green-500 text-white' };
+    if (aqi <= 100) return { label: t.moderate, class: 'bg-yellow-500 text-black' };
+    if (aqi <= 150) return { label: t.unhealthySensitive, class: 'bg-orange-500 text-white' };
+    if (aqi <= 200) return { label: t.unhealthy, class: 'bg-red-500 text-white' };
+    return { label: t.hazardous, class: 'bg-purple-900 text-white' };
   };
 
   const risk = getRiskLabel(data.aqi);
@@ -26,14 +30,14 @@ export function AQICard({ data }: AQICardProps) {
       <CardHeader className="flex flex-row items-center justify-between pb-2">
         <CardTitle className="text-xl font-bold flex flex-col">
           <span>{data.city}</span>
-          <span className="text-xs font-normal text-muted-foreground">Current Air Quality</span>
+          <span className="text-xs font-normal text-muted-foreground">{t.current}</span>
         </CardTitle>
         <Badge className={risk.class}>{risk.label}</Badge>
       </CardHeader>
       <CardContent>
         <div className="flex items-end gap-2 mb-6">
           <div className="text-6xl font-black tracking-tighter">{data.aqi}</div>
-          <div className="text-sm font-bold text-muted-foreground mb-1">AQI</div>
+          <div className="text-sm font-bold text-muted-foreground mb-1">{t.aqi}</div>
         </div>
         
         <div className="grid grid-cols-3 gap-4">
@@ -43,8 +47,8 @@ export function AQICard({ data }: AQICardProps) {
         </div>
 
         <div className="mt-6 flex justify-between items-center text-[10px] text-muted-foreground uppercase font-bold tracking-widest">
-          <span>Last updated: {new Date(data.timestamp).toLocaleTimeString()}</span>
-          <span className="px-2 py-0.5 bg-muted rounded">Real-time</span>
+          <span>{t.lastUpdated}: {new Date(data.timestamp).toLocaleTimeString()}</span>
+          <span className="px-2 py-0.5 bg-muted rounded">{t.realTime}</span>
         </div>
       </CardContent>
     </Card>

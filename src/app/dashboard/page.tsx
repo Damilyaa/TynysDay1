@@ -55,16 +55,20 @@ export default function HomeDashboard() {
     fetchRecs();
   }, [user, aqiData, lang]);
 
-  if (storeLoading || !user) return null;
+  if (storeLoading || !user) return (
+    <div className="flex items-center justify-center min-h-[50vh]">
+      <p className="font-bold animate-pulse text-muted-foreground">Loading...</p>
+    </div>
+  );
 
   return (
     <div className="space-y-6">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-black">{t.welcome}, {user.name || 'Friend'} 👋</h1>
+        <h1 className="text-2xl font-black">{t.welcome}, {user.name || (lang === 'en' ? 'Friend' : lang === 'ru' ? 'Друг' : 'Дос')} 👋</h1>
         <p className="text-muted-foreground font-medium">{t.currentAQI}</p>
       </header>
 
-      <AQICard data={aqiData} />
+      <AQICard data={aqiData} lang={lang} />
 
       <Card className="border-none shadow-lg bg-secondary/20 relative overflow-hidden">
         <CardHeader className="pb-2">
@@ -77,7 +81,7 @@ export default function HomeDashboard() {
           {user.plan === 'free' ? (
             <div className="flex flex-col items-center justify-center p-6 text-center space-y-4">
               <Lock className="w-10 h-10 text-muted-foreground opacity-30" />
-              <p className="font-bold">Upgrade required</p>
+              <p className="font-bold">{t.upgradeRequired}</p>
               <Button asChild size="sm" className="w-full font-bold">
                 <Link href="/dashboard/profile">{t.upgrade}</Link>
               </Button>
