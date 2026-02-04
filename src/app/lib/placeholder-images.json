@@ -1,0 +1,17 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "onboarding-hero",
+      "description": "Clean air and nature",
+      "imageUrl": "https://picsum.photos/seed/air/600/400",
+      "imageHint": "clean nature"
+    },
+    {
+      "id": "city-skyline",
+      "description": "City skyline with clear air",
+      "imageUrl": "https://picsum.photos/seed/city/600/400",
+      "imageHint": "city sky"
+    }
+  ]
+}
