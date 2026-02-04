@@ -10,16 +10,20 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { SensitivityLevel, CommuteMode, UserProfile } from '@/lib/types';
+import { SensitivityLevel, CommuteMode, UserProfile, Language } from '@/lib/types';
 import Image from 'next/image';
+import { translations } from '@/lib/translations';
 
 export default function Onboarding() {
   const router = useRouter();
   const { saveUser } = useAppStore();
   const [step, setStep] = useState(1);
+  const [lang, setLang] = useState<Language>('en');
   const [city, setCity] = useState('');
   const [sensitivity, setSensitivity] = useState<SensitivityLevel>('medium');
   const [commute, setCommute] = useState<CommuteMode>('walk');
+
+  const t = translations[lang].onboarding;
 
   const handleFinish = () => {
     const newUser: UserProfile = {
@@ -31,6 +35,7 @@ export default function Onboarding() {
       alertThresholdAQI: sensitivity === 'high' ? 100 : 150,
       preferredUnits: 'metric',
       plan: 'free',
+      language: lang,
     };
     saveUser(newUser);
     router.push('/dashboard');
@@ -50,14 +55,26 @@ export default function Onboarding() {
                 data-ai-hint="clean nature"
               />
             </div>
-            <CardTitle className="text-3xl font-bold text-primary-foreground bg-primary/20 p-2 rounded-lg inline-block">BreatheEasy</CardTitle>
-            <CardDescription className="text-lg mt-2 font-medium">Your personal clean air companion.</CardDescription>
+            <CardTitle className="text-3xl font-bold text-primary-foreground bg-primary/20 p-2 rounded-lg inline-block">{t.title}</CardTitle>
+            <CardDescription className="text-lg mt-2 font-medium">{t.subtitle}</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-center text-muted-foreground">Monitor air quality, track your symptoms, and find the cleanest routes for your commute.</p>
+          <CardContent className="space-y-6">
+            <div className="space-y-2">
+              <Label>Select Language / Тіл таңдаңыз / Выберите язык</Label>
+              <Select value={lang} onValueChange={(v) => setLang(v as Language)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="en">English</SelectItem>
+                  <SelectItem value="kk">Қазақша</SelectItem>
+                  <SelectItem value="ru">Русский</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </CardContent>
           <CardFooter>
-            <Button className="w-full h-12 text-lg" onClick={() => setStep(2)}>Get Started</Button>
+            <Button className="w-full h-12 text-lg" onClick={() => setStep(2)}>{t.start}</Button>
           </CardFooter>
         </Card>
       )}
@@ -65,22 +82,21 @@ export default function Onboarding() {
       {step === 2 && (
         <Card className="w-full shadow-xl">
           <CardHeader>
-            <CardTitle>Where do you live?</CardTitle>
-            <CardDescription>We'll use this to show your local air quality.</CardDescription>
+            <CardTitle>{t.city}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="city">City Name</Label>
               <Input 
                 id="city" 
-                placeholder="e.g. London, Almaty, New York" 
+                placeholder="e.g. Almaty, Astana, London" 
                 value={city} 
                 onChange={(e) => setCity(e.target.value)}
               />
             </div>
           </CardContent>
           <CardFooter>
-            <Button className="w-full h-12" disabled={!city} onClick={() => setStep(3)}>Next</Button>
+            <Button className="w-full h-12" disabled={!city} onClick={() => setStep(3)}>{t.next}</Button>
           </CardFooter>
         </Card>
       )}
@@ -88,39 +104,28 @@ export default function Onboarding() {
       {step === 3 && (
         <Card className="w-full shadow-xl">
           <CardHeader>
-            <CardTitle>Personalize your experience</CardTitle>
-            <CardDescription>Tell us about your sensitivity to air pollution.</CardDescription>
+            <CardTitle>{t.finish}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="space-y-3">
-              <Label>Sensitivity Level</Label>
+              <Label>{t.sensitivity}</Label>
               <RadioGroup value={sensitivity} onValueChange={(val) => setSensitivity(val as SensitivityLevel)} className="grid grid-cols-3 gap-2">
-                <div>
-                  <RadioGroupItem value="low" id="low" className="peer sr-only" />
-                  <Label htmlFor="low" className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer text-center">
-                    <span className="font-bold">Low</span>
-                  </Label>
-                </div>
-                <div>
-                  <RadioGroupItem value="medium" id="medium" className="peer sr-only" />
-                  <Label htmlFor="medium" className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer text-center">
-                    <span className="font-bold">Medium</span>
-                  </Label>
-                </div>
-                <div>
-                  <RadioGroupItem value="high" id="high" className="peer sr-only" />
-                  <Label htmlFor="high" className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer text-center">
-                    <span className="font-bold">High</span>
-                  </Label>
-                </div>
+                {['low', 'medium', 'high'].map((level) => (
+                   <div key={level}>
+                    <RadioGroupItem value={level} id={level} className="peer sr-only" />
+                    <Label htmlFor={level} className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer text-center capitalize">
+                      <span className="font-bold">{level}</span>
+                    </Label>
+                  </div>
+                ))}
               </RadioGroup>
             </div>
 
             <div className="space-y-3">
-              <Label>How do you usually commute?</Label>
+              <Label>Commute Mode</Label>
               <Select value={commute} onValueChange={(val) => setCommute(val as CommuteMode)}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select mode" />
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="walk">Walk</SelectItem>
@@ -131,9 +136,8 @@ export default function Onboarding() {
               </Select>
             </div>
           </CardContent>
-          <CardFooter className="flex flex-col gap-2">
-            <Button className="w-full h-12" onClick={handleFinish}>Start Breathing Easier</Button>
-            <p className="text-xs text-center text-muted-foreground">You can start a 30-day Free Trial of our Paid features later.</p>
+          <CardFooter>
+            <Button className="w-full h-12" onClick={handleFinish}>{t.finish}</Button>
           </CardFooter>
         </Card>
       )}

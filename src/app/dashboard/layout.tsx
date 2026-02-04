@@ -5,16 +5,21 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Home, Calendar, Map, Wind, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useAppStore } from '@/lib/store';
+import { translations } from '@/lib/translations';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { user } = useAppStore();
+  const lang = user?.language || 'en';
+  const t = translations[lang].nav;
 
   const navItems = [
-    { href: '/dashboard', label: 'Home', icon: Home },
-    { href: '/dashboard/forecast', label: 'Forecast', icon: Wind },
-    { href: '/dashboard/routes', label: 'Routes', icon: Map },
-    { href: '/dashboard/calendar', label: 'Calendar', icon: Calendar },
-    { href: '/dashboard/profile', label: 'Profile', icon: User },
+    { href: '/dashboard', label: t.home, icon: Home },
+    { href: '/dashboard/forecast', label: t.forecast, icon: Wind },
+    { href: '/dashboard/routes', label: t.routes, icon: Map },
+    { href: '/dashboard/calendar', label: t.calendar, icon: Calendar },
+    { href: '/dashboard/profile', label: t.profile, icon: User },
   ];
 
   return (

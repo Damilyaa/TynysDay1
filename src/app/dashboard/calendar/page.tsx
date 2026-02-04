@@ -1,9 +1,10 @@
+
 "use client"
 
 import { useState, useEffect } from 'react';
 import { useAppStore } from '@/lib/store';
 import { Calendar } from '@/components/ui/calendar';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
@@ -12,11 +13,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Plus, BarChart3, Lock, MessageSquare } from 'lucide-react';
+import { Plus, BarChart3, MessageSquare } from 'lucide-react';
 import Link from 'next/link';
 import { SymptomLog } from '@/lib/types';
 import { getAirQualityInsightsAndTrends, AirQualityInsightsAndTrendsOutput } from '@/ai/flows/air-quality-insights-and-trends';
-import { getMockCurrentAQI } from '@/lib/mock-data';
+import { translations } from '@/lib/translations';
 
 export default function CalendarPage() {
   const { user, symptoms, addSymptom } = useAppStore();
@@ -28,6 +29,8 @@ export default function CalendarPage() {
   const [insights, setInsights] = useState<AirQualityInsightsAndTrendsOutput | null>(null);
   const [insightsLoading, setInsightsLoading] = useState(false);
 
+  const lang = user?.language || 'en';
+  const t = translations[lang].calendar;
   const isPaid = user?.plan !== 'free';
 
   const handleSaveSymptom = () => {
@@ -56,11 +59,9 @@ export default function CalendarPage() {
             symptomType: s.symptomType,
             notes: s.notes
           })),
-          airQualityReadings: [
-            { timestamp: new Date().toISOString(), aqi: 145 }
-          ],
+          airQualityReadings: [{ timestamp: new Date().toISOString(), aqi: 145 }],
           userSensitivity: user?.sensitivityLevel || 'medium',
-          respiratoryConditions: user?.respiratoryConditions
+          language: lang,
         });
         setInsights(res);
       } catch (e) {
@@ -70,151 +71,84 @@ export default function CalendarPage() {
       }
     }
     fetchInsights();
-  }, [isPaid, symptoms, user]);
+  }, [isPaid, symptoms, user, lang]);
 
   return (
     <div className="space-y-6">
       <header className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-black">Calendar</h1>
-          <p className="text-muted-foreground font-medium">Log and track your symptoms.</p>
+          <h1 className="text-2xl font-black">{t.title}</h1>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button size="icon" className="rounded-full shadow-lg">
+            <Button size="icon" className="rounded-full">
               <Plus className="w-6 h-6" />
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-sm rounded-2xl">
+          <DialogContent className="max-w-sm">
             <DialogHeader>
-              <DialogTitle>Log Symptom</DialogTitle>
+              <DialogTitle>{t.log}</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label>Severity (0-10)</Label>
-                <div className="flex items-center gap-4">
-                  <Slider value={severity} onValueChange={setSeverity} max={10} step={1} className="flex-1" />
-                  <span className="font-black text-lg w-6">{severity[0]}</span>
-                </div>
+                <Label>Severity</Label>
+                <Slider value={severity} onValueChange={setSeverity} max={10} step={1} />
               </div>
               <div className="space-y-2">
-                <Label>Symptom Type</Label>
+                <Label>Type</Label>
                 <Select value={type} onValueChange={setType}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="cough">Cough</SelectItem>
                     <SelectItem value="breathlessness">Breathlessness</SelectItem>
-                    <SelectItem value="wheezing">Wheezing</SelectItem>
                     <SelectItem value="headache">Headache</SelectItem>
-                    <SelectItem value="eyeIrritation">Eye Irritation</SelectItem>
-                    <SelectItem value="other">Other</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
-              <div className="space-y-2">
-                <Label>Notes</Label>
-                <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Anything to add?" />
-              </div>
+              <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes" />
             </div>
             <DialogFooter>
-              <Button onClick={handleSaveSymptom} className="w-full font-bold">Save Log</Button>
+              <Button onClick={handleSaveSymptom} className="w-full">Save</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
       </header>
 
-      <Card className="border-none shadow-lg overflow-hidden">
-        <CardContent className="p-2">
-          <Calendar 
-            mode="single" 
-            selected={date} 
-            onSelect={setDate} 
-            className="w-full" 
-            modifiers={{
-              hasSymptom: symptoms.map(s => new Date(s.date))
-            }}
-            modifiersClassNames={{
-              hasSymptom: "bg-primary/20 font-black"
-            }}
-          />
-        </CardContent>
+      <Card className="border-none shadow-lg">
+        <Calendar mode="single" selected={date} onSelect={setDate} />
       </Card>
 
       {!isPaid ? (
-        <Card className="border-none shadow-lg bg-secondary/10 p-6 space-y-4">
-          <div className="flex items-center gap-3">
-            <BarChart3 className="w-8 h-8 text-secondary-foreground opacity-50" />
-            <div className="space-y-1">
-              <h3 className="font-black">Unlock AI Insights</h3>
-              <p className="text-xs text-muted-foreground">Pro users get correlation analysis between AQI and symptoms.</p>
-            </div>
-          </div>
-          <Button asChild size="sm" variant="outline" className="w-full border-secondary-foreground text-secondary-foreground font-bold">
-            <Link href="/dashboard/profile">See Analytics</Link>
-          </Button>
+        <Card className="p-6 bg-secondary/10">
+          <p className="font-bold mb-4">Unlock AI Insights</p>
+          <Button asChild className="w-full"><Link href="/dashboard/profile">Upgrade</Link></Button>
         </Card>
       ) : (
         <div className="space-y-4">
-          <h2 className="text-lg font-bold flex items-center gap-2">
-            <BarChart3 className="w-5 h-5" />
-            Health Insights
-          </h2>
+          <h2 className="text-lg font-bold">{t.insights}</h2>
           {insightsLoading ? (
-             <Card className="border-none shadow-md animate-pulse p-8">
-               <div className="h-4 bg-muted w-3/4 mb-2"></div>
-               <div className="h-4 bg-muted w-1/2"></div>
-             </Card>
+             <div className="animate-pulse h-24 bg-muted rounded"></div>
           ) : insights ? (
-            <div className="grid grid-cols-1 gap-4">
-              <Card className="border-none shadow-md bg-white">
-                <CardHeader className="pb-2">
-                   <CardTitle className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Correlation</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-lg font-bold">{insights.correlationHint}</p>
-                </CardContent>
-              </Card>
-              
-              <div className="space-y-2">
-                <p className="text-xs font-bold uppercase tracking-widest px-2">Key Discoveries</p>
-                {insights.insights.map((insight, idx) => (
-                  <Card key={idx} className="border-none shadow-sm p-4 bg-muted/30">
-                     <p className="text-sm font-medium">{insight}</p>
-                  </Card>
-                ))}
-              </div>
-
-              {insights.worstDay && (
-                <Card className="border-none shadow-sm p-4 bg-destructive/10">
-                   <p className="text-xs font-bold uppercase text-destructive tracking-widest">Worst Day This Month</p>
-                   <p className="text-lg font-black">{insights.worstDay}</p>
-                </Card>
-              )}
+            <div className="space-y-2">
+              <p className="font-bold">{insights.correlationHint}</p>
+              {insights.insights.map((insight, idx) => (
+                <Card key={idx} className="p-4 bg-muted/30"><p className="text-sm">{insight}</p></Card>
+              ))}
             </div>
           ) : (
-            <Card className="border-none shadow-md p-8 text-center text-muted-foreground">
-               <MessageSquare className="w-10 h-10 mx-auto mb-2 opacity-20" />
-               <p className="font-medium text-sm">Not enough symptoms logged yet for AI to analyze trends. Keep logging!</p>
-            </Card>
+            <p className="text-muted-foreground">Keep logging to see insights.</p>
           )}
         </div>
       )}
 
       <div className="space-y-4">
-        <h2 className="text-lg font-bold">Recent Logs</h2>
-        <ScrollArea className="h-48 rounded-md border-none">
+        <h2 className="text-lg font-bold">{t.recent}</h2>
+        <ScrollArea className="h-48">
           <div className="space-y-2">
-            {symptoms.length === 0 ? (
-              <p className="text-sm text-center text-muted-foreground py-8">No symptoms logged yet.</p>
-            ) : symptoms.slice().reverse().map((log) => (
+            {symptoms.slice().reverse().map((log) => (
               <div key={log.id} className="flex items-center justify-between p-3 bg-white rounded-lg shadow-sm">
-                <div>
-                  <p className="font-bold text-sm capitalize">{log.symptomType}</p>
-                  <p className="text-xs text-muted-foreground">{log.date}</p>
-                </div>
-                <Badge variant="outline" className="font-black">Sev: {log.severity}</Badge>
+                <div><p className="font-bold text-sm capitalize">{log.symptomType}</p></div>
+                <Badge variant="outline">Sev: {log.severity}</Badge>
               </div>
             ))}
           </div>

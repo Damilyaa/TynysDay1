@@ -2,7 +2,7 @@
 "use client"
 
 import { useState, useEffect } from 'react';
-import { UserProfile, SymptomLog, PlanType } from './types';
+import { UserProfile, SymptomLog, PlanType, Language } from './types';
 
 const USER_STORAGE_KEY = 'breatheeasy_user_v1';
 const SYMPTOMS_STORAGE_KEY = 'breatheeasy_symptoms_v1';
@@ -25,6 +25,12 @@ export function useAppStore() {
   const saveUser = (u: UserProfile) => {
     setUser(u);
     localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(u));
+  };
+
+  const setLanguage = (lang: Language) => {
+    if (!user) return;
+    const updated = { ...user, language: lang };
+    saveUser(updated);
   };
 
   const saveSymptoms = (s: SymptomLog[]) => {
@@ -50,5 +56,14 @@ export function useAppStore() {
     setSymptoms([]);
   };
 
-  return { user, symptoms, saveUser, addSymptom, upgradePlan, isLoading, deleteAccount };
+  return { 
+    user, 
+    symptoms, 
+    saveUser, 
+    addSymptom, 
+    upgradePlan, 
+    isLoading, 
+    deleteAccount,
+    setLanguage 
+  };
 }

@@ -2,6 +2,7 @@
 export type SensitivityLevel = 'low' | 'medium' | 'high';
 export type CommuteMode = 'walk' | 'bike' | 'car' | 'publicTransport';
 export type PlanType = 'free' | 'trial' | 'paid';
+export type Language = 'en' | 'kk' | 'ru';
 
 export interface UserProfile {
   id: string;
@@ -15,6 +16,7 @@ export interface UserProfile {
   preferredUnits: 'standard' | 'metric';
   plan: PlanType;
   trialStartDate?: string;
+  language?: Language;
 }
 
 export interface AirQualityReading {
