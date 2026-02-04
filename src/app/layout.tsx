@@ -1,11 +1,27 @@
 
-import type {Metadata} from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
   title: 'BreatheEasy - Better Air, Better Life',
   description: 'Monitor air quality and manage respiratory health.',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'BreatheEasy',
+  },
+  formatDetection: {
+    telephone: false,
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#90EE90',
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
 };
 
 export default function RootLayout({
