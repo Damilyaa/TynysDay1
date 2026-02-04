@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect } from 'react';
@@ -14,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Plus, BarChart3, Lock, MessageSquare } from 'lucide-react';
+import Link from 'next/link';
 import { SymptomLog } from '@/lib/types';
 import { getAirQualityInsightsAndTrends, AirQualityInsightsAndTrendsOutput } from '@/ai/flows/air-quality-insights-and-trends';
 import { getMockCurrentAQI } from '@/lib/mock-data';
